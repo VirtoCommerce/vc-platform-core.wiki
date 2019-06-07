@@ -3,7 +3,7 @@ This article describes how to migrate existing extension module from 2.0 to 3.0 
 
 > NOTE: A sample module source code can be found here: https://github.com/VirtoCommerce/vc-platform-core/tree/dev/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web
 
-### Migrating extension module
+### Migrating extension module to ASP.NET Core
 For example, have project with name _Cart2Module.Web.csproj_ for _CartModule_.
 First, need to migrate the project from ASP.NET to ASP.NET Core.
 > please read this article https://docs.microsoft.com/en-us/aspnet/core/migration/proper-to-2x
@@ -42,8 +42,17 @@ modelBuilder.Entity<Cart2Entity>();
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleDbContext.cs
 
 ### Create _DesignTimeDbContextFactory.cs_
-* create a class DesignTimeDbContextFactory.cs
-* inherite from IDesignTimeDbContextFactory<Cart2DbContext>
+* Create a class DesignTimeDbContextFactory.cs
+* Inherite from IDesignTimeDbContextFactory<Cart2DbContext>
+* Add CreateDbContext method with Cart2DbContext, example code can copy from https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs#L8
+* Change connection string for database in UseSqlServer. It need for migration.
+
+### Changing Cart2RepositoryImpl
+* add collection Carts2 to access data
+```
+public IQueryable<Cart2Entity> Cart2 => DbContext.Set<Contact2Entity>();
+```
+
 ### Change signature in _Module.cs_
 * Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
 * Add all dependency injections to _Initialize_ method, like as _Cart2DbContext, Cart2RepositoryImpl_
