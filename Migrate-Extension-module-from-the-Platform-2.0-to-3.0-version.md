@@ -5,7 +5,9 @@ This article describes how to migrate existing extension module from 2.0 to 3.0 
 
 ### Migrating extension module to ASP.NET Core
 For example, have project with name _Cart2Module.Web.csproj_ for _CartModule_.
-First, need to migrate the project from ASP.NET to ASP.NET Core.
+* Create a new solution for extension module
+* Then add your extension module to the solution
+* Then need to migrate the project from ASP.NET to ASP.NET Core.
 > please read this article https://docs.microsoft.com/en-us/aspnet/core/migration/proper-to-2x
 
 Need to make changes in _Cart2Module.Web.csproj_
@@ -169,5 +171,9 @@ https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-
 ```
 npm run webpack:dev 
 ```
+
+### Building the project
+* Check what all your extensions works with the new platform without exceptions and as expected with initial empty data
+
 
 ## Thank you for reading. Enjoy! :)
