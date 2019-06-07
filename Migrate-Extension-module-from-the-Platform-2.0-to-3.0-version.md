@@ -5,8 +5,8 @@ This article describes how to migrate existing extension module from 2.0 to 3.0 
 
 ### Migrating extension module to ASP.NET Core
 For example, have project with name _Cart2Module.Web.csproj_ for _CartModule_.
-* Create a new solution for extension module
-* Then add your extension module to the solution, for example Cart2Module.Web.csproj
+* Create a new solution for extension module.
+* Then add your extension module to the solution.
 * Then need to migrate the project from ASP.NET to ASP.NET Core.
 > please read this article https://docs.microsoft.com/en-us/aspnet/core/migration/proper-to-2x
 
