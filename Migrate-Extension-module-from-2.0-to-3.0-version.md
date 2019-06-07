@@ -77,17 +77,71 @@ and rename migration name _InitialCart2_ in sql-script.
 ### Change _modules.manifest_
 If are there extension settings/permission/localizations in module.manifest, need to do:
 * Create a class _ModuleConstants.cs_ which contains settings, permissions in _VirtoCommerce.Cart2Module.Web_
-* Settings move to _ModuleConstants_
+* Settings move to _ModuleConstants_, for example have Cart2.Search.Setting
+```
+public static class Settings
+{
+	public static class General
+	{
+		public static SettingDescriptor Cart2Setting = new SettingDescriptor
+		{
+			Name = "VirtoCommerce.Cart2.Search.Cart2Setting",
+			GroupName = "Cart2|Search",
+			ValueType = SettingValueType.ShortText,
+			IsDictionary = true,
+		};
+
+		
+		public static IEnumerable<SettingDescriptor> AllSettings
+		{
+			get
+			{
+				yield return Cart2Setting;                        
+			}
+		}
+	}
+
+	public static IEnumerable<SettingDescriptor> AllSettings
+	{
+		get
+		{
+			return General.AllSettings;
+		}
+	}
+}
+```
+and localization need to add localization file (look down)
+> look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Core/ModuleConstants.cs
 * Permissions also move to _ModuleConstants_
+```
+public static class Security
+{
+	public static class Permissions
+	{
+		public const string Cart2SearchAccess = "cart2:search:access";
+		
+		public static string[] AllPermissions = { Cart2SearchAccess };
+	}
+}
+```
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Core/ModuleConstants.cs
 * Localization of settings and permissions move to VirtoCommerce.Cart2Module.Web/Localizations/en.VirtoCommerce.Cart2.json
 > example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Web/Localizations/en.VirtoCommerce.Customer.json
 
 ### Change signature in _Module.cs_
-* Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
+* Need to change inheritance from interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
 * Add all dependency injections to _Initialize_ method, like as _Cart2DbContext, Cart2RepositoryImpl_
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Module.cs
-* Add settings/permission to PostInitialize method 
+* Register settings by _ISettingsRegistrar_ in PostInitialize method
+```
+var settingsRegistrar = appBuilder.ApplicationServices.GetRequiredService<ISettingsRegistrar>();
+settingsRegistrar.RegisterSettings(ModuleConstants.Settings.AllSettings, ModuleInfo.Id);
+```
+* Register settings by _IPermissionsRegistrar_ in PostInitialize method 
+```
+var permissionsProvider = appBuilder.ApplicationServices.GetRequiredService<IPermissionsRegistrar>();
+permissionsProvider.RegisterPermissions(ModuleConstants.Security.Permissions.AllPermissions.Select(x => new Permission() { GroupName = "Cart2", Name = x }).ToArray());
+```
 * Override type Cart2 in AbstractFactory, like this:
 ```
 AbstractTypeFactory<Cart>.OverrideType<Cart, Cart2>().MapToType<Cart2Entity>();
