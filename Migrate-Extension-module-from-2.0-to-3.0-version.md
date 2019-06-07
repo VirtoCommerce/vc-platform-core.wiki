@@ -42,29 +42,36 @@ modelBuilder.Entity<Cart2Entity>();
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleDbContext.cs
 
 ### Create _DesignTimeDbContextFactory.cs_
-* Create a class DesignTimeDbContextFactory.cs
+* Create a class _DesignTimeDbContextFactory.cs_
 * Inherite from _IDesignTimeDbContextFactory<Cart2DbContext>_
 * Add CreateDbContext method with Cart2DbContext, example code can copy from https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs#L8
-* Change connection string for database in UseSqlServer. It need for migration.
+* Change connection string for database in _UseSqlServer_ method. It need for migration.
 > look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs
 
 
 ### Change Cart2RepositoryImpl
-* add queryable collection Cart2 to access data
+* Add DbSet _Cart2_ to access data
 ```
 public IQueryable<Cart2Entity> Cart2 => DbContext.Set<Cart2Entity>();
 ```
-* remove OnModelCreating method
+* Remove OnModelCreating method
 > look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleRepositoryImpl.cs
 
 ### Create Migration
-* remove old migrations whicn generated for v. 2.0
-* Create a migration with name InitialCart2, you could run a command from Console
+* Remove old migrations which generated for v. 2.0
+* Create a migration with name _InitialCart2_, you could run a command from _Package Manager Console_
 ```
 Add-Migration InitialCart2 -Context VirtoCommerce.Cart2Module.Web.Repositories.Cart2DbContext -StartupProject VirtoCommerce.Cart2Module.Web  -Verbose -OutputDir Migrations
 ```
 
-### Migration for backward extesebility v.2.0
+### Create Migration for backward compatibility v.2.0
+* Тeed to generate migration with name UpdateCart2V2 and rename the migration file name to 20000000000000_UpdateCart2V2 
+> look at link https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.cs
+* Add SQL Insert command to 20000000000000_UpdateCart2V2 
+> look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.cs#L13
+ and rename migration name InitialCart2 in sql-script. 
+* Also need to rename UpdateCart2V2.Designer to 20000000000000_ UpdateCart2V2.Designer and rename MigrationAttribute 
+> look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.Designer.cs#L12
 
 ### Change signature in _Module.cs_
 * Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
