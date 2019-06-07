@@ -28,7 +28,7 @@ Need to make changes in _Cart2Module.Web.csproj_
 * Need to add inheritance from _CartDbContext_
 * Add overriding _OnModelCreating_ method
 * Then need to map all extended models. 
-Suppose, there is a class _Cart2_ with signature:
+Suppose, there are classes Cart2Entity.cs and _Cart2_ with signature:
 ```
 public class Cart2 : ShoppingCart
 {
@@ -43,15 +43,28 @@ modelBuilder.Entity<Cart2Entity>();
 
 ### Create _DesignTimeDbContextFactory.cs_
 * Create a class DesignTimeDbContextFactory.cs
-* Inherite from IDesignTimeDbContextFactory<Cart2DbContext>
+* Inherite from _IDesignTimeDbContextFactory<Cart2DbContext>_
 * Add CreateDbContext method with Cart2DbContext, example code can copy from https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs#L8
 * Change connection string for database in UseSqlServer. It need for migration.
+> look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs
 
-### Changing Cart2RepositoryImpl
-* add collection Carts2 to access data
+
+### Change Cart2RepositoryImpl
+* add queryable collection Cart2 to access data
 ```
-public IQueryable<Cart2Entity> Cart2 => DbContext.Set<Contact2Entity>();
+public IQueryable<Cart2Entity> Cart2 => DbContext.Set<Cart2Entity>();
 ```
+* remove OnModelCreating method
+> look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleRepositoryImpl.cs
+
+### Create Migration
+* remove old migrations whicn generated for v. 2.0
+* Create a migration with name InitialCart2, you could run a command from Console
+```
+Add-Migration InitialCart2 -Context VirtoCommerce.Cart2Module.Web.Repositories.Cart2DbContext -StartupProject VirtoCommerce.Cart2Module.Web  -Verbose -OutputDir Migrations
+```
+
+### Migration for backward extesebility v.2.0
 
 ### Change signature in _Module.cs_
 * Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
