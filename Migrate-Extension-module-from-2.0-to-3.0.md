@@ -9,7 +9,7 @@ First, need to migrate the project from ASP.NET to ASP.NET Core.
 > please read this article https://docs.microsoft.com/en-us/aspnet/core/migration/proper-to-2x
 
 Need to make changes in _Cart2Module.Web.csproj_
-* change xml signature to
+* Change xml signature to
 ```
 <Project Sdk="Microsoft.NET.Sdk"> </Project>
 ```
@@ -17,12 +17,31 @@ Need to make changes in _Cart2Module.Web.csproj_
 ```
 <TargetFramework>netcoreapp2.2</TargetFramework>
 ```
-* add references NuGet packages(if you have) and dependencies from _module.manifest_ as _ItemGroup_
+* Add references NuGet packages(if you have) and dependencies from _module.manifest_ as _ItemGroup_
 ```
 <ProjectReference Include="..\..\VirtoCommerce.CartModule.Core\VirtoCommerce.CartModule.Core.csproj" />
 <ProjectReference Include="..\..\VirtoCommerce.CartModule.Data\VirtoCommerce.CartModule.Data.csproj" />
 ``` 
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/dev/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/VirtoCommerce.CustomerSampleModule.Web.csproj
 
+### Create _Cart2DbContext.cs_
+* Need to add inheritance from _CartDbContext_
+* Add overriding _OnModelCreating_ method
+* Then need to map all extended models. 
+Suppose, there is a class _Cart2_ with signature:
+```
+public class Cart2 : ShoppingCart
+{
+    public string CartType { get; set; }
+}
+```
+Then need to add mapping
+```
+modelBuilder.Entity<Cart2Entity>();
+```
+> look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleDbContext.cs
+
+### 
 ### Change signature in _Module.cs_
-* need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_
+* Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
+* Add all dependency injections to _Initialize_ method, like as _Cart2DbContext, Cart2RepositoryImpl_
