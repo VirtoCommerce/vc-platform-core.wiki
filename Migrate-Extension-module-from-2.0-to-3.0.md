@@ -41,7 +41,9 @@ modelBuilder.Entity<Cart2Entity>();
 ```
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleDbContext.cs
 
-### 
+### Create _DesignTimeDbContextFactory.cs_
+* create a class DesignTimeDbContextFactory.cs
+* inherite from IDesignTimeDbContextFactory<Cart2DbContext>
 ### Change signature in _Module.cs_
 * Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
 * Add all dependency injections to _Initialize_ method, like as _Cart2DbContext, Cart2RepositoryImpl_
