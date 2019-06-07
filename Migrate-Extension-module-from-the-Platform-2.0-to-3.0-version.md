@@ -25,17 +25,17 @@ Need to make changes in _Cart2Module.Web.csproj_
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/dev/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/VirtoCommerce.CustomerSampleModule.Web.csproj
 
 ### Create _Cart2DbContext.cs_
-* Need to add inheritance from _CartDbContext_
+* Need to add _Cart2DbContext_ inheritance from _CartDbContext_
 * Add overriding _OnModelCreating_ method
 * Then need to map all extended models. 
-Suppose, there are classes Cart2Entity.cs and _Cart2_ with signature:
+If there are classes Cart2Entity.cs and _Cart2_ with signature:
 ```
 public class Cart2 : ShoppingCart
 {
     public string CartType { get; set; }
 }
 ```
-Then need to add mapping
+Then need to add mapping to modelBuilder
 ```
 modelBuilder.Entity<Cart2Entity>();
 ```
