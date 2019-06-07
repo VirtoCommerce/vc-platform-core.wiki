@@ -70,14 +70,14 @@ Add-Migration InitialCart2 -Context VirtoCommerce.Cart2Module.Web.Repositories.C
 * Add SQL Insert command to 20000000000000_UpdateCart2V2 
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.cs#L13 
 
-and rename migration name _InitialCart2_ in sql-script. 
+and rename migration name to _InitialCart2_ in sql-script. 
 * Also need to rename UpdateCart2V2.Designer to 20000000000000_ UpdateCart2V2.Designer and rename MigrationAttribute 
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.Designer.cs#L12
 
 ### Change _modules.manifest_
-If are there extension settings/permission/localizations in module.manifest, need to do:
+If there are extension settings/permission/localizations in module.manifest, need to do:
 * Create a class _ModuleConstants.cs_ which contains settings, permissions in _VirtoCommerce.Cart2Module.Web_
-* Settings move to _ModuleConstants_, for example have Cart2.Search.Setting
+* Settings move to _ModuleConstants_, for example have Cart2.Search.Setting and the code will be: 
 ```
 public static class Settings
 {
@@ -110,9 +110,9 @@ public static class Settings
 	}
 }
 ```
-and localization need to add localization file (look down)
+and localization of name and description need to add localization file (read down)
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Core/ModuleConstants.cs
-* Permissions also move to _ModuleConstants_
+* Permissions also move to _ModuleConstants_, have permission for searching in Cart, then the code will be:
 ```
 public static class Security
 {
@@ -129,15 +129,15 @@ public static class Security
 > example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Web/Localizations/en.VirtoCommerce.Customer.json
 
 ### Change signature in _Module.cs_
-* Need to change inheritance from interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
+* Need to change inheritance to interface _IModule_ , then add implementation methods: _Initialize, PostInitialize, Uninstall_ and property _ModuleInfo_
 * Add all dependency injections to _Initialize_ method, like as _Cart2DbContext, Cart2RepositoryImpl_
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Module.cs
-* Register settings by _ISettingsRegistrar_ in PostInitialize method
+* Register settings using interface _ISettingsRegistrar_ in PostInitialize method
 ```
 var settingsRegistrar = appBuilder.ApplicationServices.GetRequiredService<ISettingsRegistrar>();
 settingsRegistrar.RegisterSettings(ModuleConstants.Settings.AllSettings, ModuleInfo.Id);
 ```
-* Register settings by _IPermissionsRegistrar_ in PostInitialize method 
+* Register permissions using interface _IPermissionsRegistrar_ in PostInitialize method 
 ```
 var permissionsProvider = appBuilder.ApplicationServices.GetRequiredService<IPermissionsRegistrar>();
 permissionsProvider.RegisterPermissions(ModuleConstants.Security.Permissions.AllPermissions.Select(x => new Permission() { GroupName = "Cart2", Name = x }).ToArray());
@@ -148,13 +148,26 @@ AbstractTypeFactory<Cart>.OverrideType<Cart, Cart2>().MapToType<Cart2Entity>();
 AbstractTypeFactory<CartEntity>.OverrideType<CartEntity, Cart2Entity>();
 ```
 * Add three methods MigrateIfNotApplied, EnsureCreated, Migrate into PostInitialize method, need for insure creating migration 
+```
+using (var serviceScope = appBuilder.ApplicationServices.CreateScope())
+{
+    var dbContext = serviceScope.ServiceProvider.GetRequiredService<CartDbContext>();
+    dbContext.Database.MigrateIfNotApplied(MigrationName.GetUpdateV2MigrationName(ModuleInfo.Id));
+    dbContext.Database.EnsureCreated();
+    dbContext.Database.Migrate();
+}
+```
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Web/Module.cs#L87 
 
 ### Build js-scripts
 If have extension scripts, then need to do:  
-* add webpack packages (project.json, webpack.config.js)  to VirtoCommerce.Cart2Module.Web, 
+* add webpack packages (project.json, webpack.config.js)  to VirtoCommerce.Cart2Module.Web
+> these files: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Web/package.json
+https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Web/webpack.config.js
 * change namespace in webpack.config.js (line 15) 
 * build and pack js scripts and css for Cart2Module 
 ```
 npm run webpack:dev 
 ```
+
+## Thank you for reading. Enjoy! :)
