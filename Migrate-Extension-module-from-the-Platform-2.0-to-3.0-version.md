@@ -161,7 +161,7 @@ using (var serviceScope = appBuilder.ApplicationServices.CreateScope())
 ```
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Web/Module.cs#L87 
 
-> NOTE: Extension MigrateIfNotApplied need for backward compatibility v.2.0. The extension allows don't generate initial migration, because there are already tables in DataBase.
+> NOTE: Extension MigrateIfNotApplied need for backward compatibility v.2.0. The extension allows don't generate initial migration, because there are already tables in the DataBase.
 
 ### Build js-scripts
 If have extension scripts, then need to do:  
