@@ -44,14 +44,12 @@ modelBuilder.Entity<Cart2Entity>();
 > look at example https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleDbContext.cs
 
 ### Create _DesignTimeDbContextFactory.cs_
+> NOTE: A factory for creating derived Microsoft.EntityFrameworkCore.DbContext instances.
 * Create a class _DesignTimeDbContextFactory.cs_
 * Inherite from _IDesignTimeDbContextFactory<Cart2DbContext>_
 * Add CreateDbContext method with Cart2DbContext, example code can copy from https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs#L8
 * Change connection string for database in _UseSqlServer_ method. It need for migration.
 > look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs
-
-> NOTE: A factory for creating derived Microsoft.EntityFrameworkCore.DbContext instances.
-
 
 ### Change Cart2Repository
 * Add DbSet _Cart2_ to access data
