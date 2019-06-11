@@ -49,6 +49,7 @@ modelBuilder.Entity<Cart2Entity>();
 * Add CreateDbContext method with Cart2DbContext, example code can copy from https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs#L8
 * Change connection string for database in _UseSqlServer_ method. It need for migration.
 > look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs
+
 > NOTE: A factory for creating derived Microsoft.EntityFrameworkCore.DbContext instances.
 
 
@@ -161,6 +162,7 @@ using (var serviceScope = appBuilder.ApplicationServices.CreateScope())
 }
 ```
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Web/Module.cs#L87 
+
 > NOTE: Extension MigrateIfNotApplied need for backward compatibility v.2.0. The extension allows don't generate initial migration, because there are already tables in DataBase.
 
 ### Build js-scripts
