@@ -49,9 +49,10 @@ modelBuilder.Entity<Cart2Entity>();
 * Add CreateDbContext method with Cart2DbContext, example code can copy from https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs#L8
 * Change connection string for database in _UseSqlServer_ method. It need for migration.
 > look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs
+> NOTE: A factory for creating derived Microsoft.EntityFrameworkCore.DbContext instances.
 
 
-### Change Cart2RepositoryImpl
+### Change Cart2Repository
 * Add DbSet _Cart2_ to access data
 ```
 public IQueryable<Cart2Entity> Cart2 => DbContext.Set<Cart2Entity>();
@@ -67,7 +68,7 @@ Add-Migration InitialCart2 -Context VirtoCommerce.Cart2Module.Web.Repositories.C
 ```
 
 ### Create Migration for backward compatibility v.2.0
-* Need to generate migration with name UpdateCart2V2 and rename the migration file name to 20000000000000_UpdateCart2V2 
+* Need to create migration with name UpdateCart2V2 and rename the migration file name to 20000000000000_UpdateCart2V2 
 > look at link https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.cs
 * Add SQL Insert command to 20000000000000_UpdateCart2V2 
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Data/Migrations/20000000000000_UpdateCoreV2.cs#L13 
@@ -78,7 +79,7 @@ and rename migration name to _InitialCart2_ in sql-script.
 
 ### Change _modules.manifest_
 If there are extension settings/permission/localizations in module.manifest, need to do:
-* Create a class _ModuleConstants.cs_ which contains settings, permissions in _VirtoCommerce.Cart2Module.Web_
+* Create a class _ModuleConstants.cs_ which contains settings, permissions in _VirtoCommerce.Cart2Module.Web_ project
 * Settings move to _ModuleConstants_, for example have Cart2.Search.Setting and the code will be: 
 ```
 public static class Settings
@@ -160,10 +161,11 @@ using (var serviceScope = appBuilder.ApplicationServices.CreateScope())
 }
 ```
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-core/VirtoCommerce.CoreModule.Web/Module.cs#L87 
+> NOTE: Extension MigrateIfNotApplied need for backward compatibility v.2.0. The extension allows don't generate initial migration, because there are already tables in DataBase.
 
 ### Build js-scripts
 If have extension scripts, then need to do:  
-* add webpack packages (project.json, webpack.config.js)  to VirtoCommerce.Cart2Module.Web
+* add webpack packages (package.json, webpack.config.js)  to VirtoCommerce.Cart2Module.Web
 > these files: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Web/package.json
 https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Web/webpack.config.js
 * change namespace in webpack.config.js (line 15) 
@@ -176,4 +178,4 @@ npm run webpack:dev
 * Check what all your extensions works with the new platform without exceptions and as expected with initial empty data
 
 
-## Thank you for reading. Enjoy! :)
+## If you find some errors, you can make a issue in https://github.com/VirtoCommerce/vc-platform-core/issues. Enjoy! :)
