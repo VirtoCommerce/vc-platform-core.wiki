@@ -3,12 +3,49 @@ Made changes in working with the Dynamic Properties, namely, have divided values
 It means, each model(which has dynamic properties) collect dynamic property values in separate table from meta-info.
 This allowed to improved performance and to separate the logic on working with the properties. Allowed to reduce the size of models/data-transfer-objects.
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/dev/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Data/Model/MemberDynamicPropertyObjectValueEntity.cs
+
 # How to make changes for extension models
-E.g. There is a extension class Cart2.cs and ShoppingCart2Entity.cs
-Then need to add a class, it has to be called ShoppingCart2DynamicPropertyObjectValueEntity.cs, which derived from abstract class DynamicPropertyObjectValueEntity
+## Working with ShoppingCart2
+E.g. There is a extension class ShoppingCart2.cs and ShoppingCart2Entity.cs
+Then need to add a class, it has to be called ShoppingCart2DynamicPropertyObjectValueEntity.cs, which inherit from abstract class DynamicPropertyObjectValueEntity
 ```
-public class ShoppingCartDynamicPropertyObjectValueEntity : DynamicPropertyObjectValueEntity
+public class ShoppingCart2DynamicPropertyObjectValueEntity : DynamicPropertyObjectValueEntity
 {
-   public virtual ShoppingCartEntity ShoppingCart { get; set; }
+   public virtual ShoppingCart2Entity ShoppingCart { get; set; }
 }
 ```
+
+And then to add collection DynamicPropertyObjectValues to ShoppingCart2Entity
+```
+public virtual ObservableCollection<ShoppingCart2DynamicPropertyObjectValueEntity> DynamicPropertyObjectValues { get; set; }
+            = new NullCollection<ShoppingCart2DynamicPropertyObjectValueEntity>();
+```
+
+Then make changes in ShoppingCart2Entity:
+* add the code to method ToModel
+```
+cart.DynamicProperties = DynamicPropertyObjectValues.GroupBy(g => g.PropertyId).Select(x =>
+{
+	var property = AbstractTypeFactory<DynamicObjectProperty>.TryCreateInstance();
+	property.Id = x.Key;
+	property.Name = x.FirstOrDefault()?.PropertyName;
+	property.Values = x.Select(v => v.ToModel(AbstractTypeFactory<DynamicPropertyObjectValue>.TryCreateInstance())).ToArray();
+	return property;
+}).ToArray();
+```
+* add the code to method FromModel
+```
+if (cart.DynamicProperties != null)
+{
+	DynamicPropertyObjectValues = new ObservableCollection<ShoppingCart2DynamicPropertyObjectValueEntity>(cart.DynamicProperties.SelectMany(p => p.Values
+		.Select(v => AbstractTypeFactory<ShoppingCart2DynamicPropertyObjectValueEntity>.TryCreateInstance().FromModel(v, cart, p))).OfType<Shopping2CartDynamicPropertyObjectValueEntity>());
+}
+```
+* add the code to method Patch
+```
+if (!DynamicPropertyObjectValues.IsNullCollection())
+{
+	DynamicPropertyObjectValues.Patch(target.DynamicPropertyObjectValues, (sourceDynamicPropertyObjectValues, targetDynamicPropertyObjectValues) => sourceDynamicPropertyObjectValues.Patch(targetDynamicPropertyObjectValues));
+}
+```
+
