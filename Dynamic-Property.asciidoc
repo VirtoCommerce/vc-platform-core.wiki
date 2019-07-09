@@ -6,7 +6,8 @@ This allowed to improved performance and to separate the logic on working with t
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/dev/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Data/Model/MemberDynamicPropertyObjectValueEntity.cs
 
 # How to make changes for extension models
-Working with ShoppingCart2
+
+## Working with ShoppingCart2
 E.g. There is a extension class ShoppingCart2.cs and ShoppingCart2Entity.cs
 Then need to add a class, it has to be called ShoppingCart2DynamicPropertyObjectValueEntity.cs, which inherit from abstract class DynamicPropertyObjectValueEntity
 ```
