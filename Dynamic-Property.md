@@ -63,7 +63,7 @@ if (!DynamicPropertyObjectValues.IsNullCollection())
 Need to make mapping with ShoppingCart2DynamicPropertyObjectValueEntity 
 
 ```
-modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().ToTable("CartShoppingCart2DynamicPropertyObjectValue").HasKey(x => x.Id);
+modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().ToTable("Cart2DynamicPropertyObjectValue").HasKey(x => x.Id);
 modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().Property(x => x.Id).HasMaxLength(128);
 modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().Property(x => x.DecimalValue).HasColumnType("decimal(18,5)");
 modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().HasOne(p => p.ShoppingCart)
@@ -84,6 +84,17 @@ Then need to add a logic to GetShoppingCartsByIdsAsync which will collect values
 await DynamicPropertyObjectValues.Where(x => ids.Contains(x.ObjectId)).ToArrayAsync()
 ```
 and if need to add a logic of working with ResponseGroup.
+
+### Migration
+Then need to add migration which will create a table Cart2DynamicPropertyObjectValue and collect values to the table.
+use the command in the Package Manage Console
+```
+Add-Migration AddCart2DynamicPropertyObjectValue -Context VirtoCommerce.CartModule.Data.Repositories.CartDbContext -StartupProject VirtoCommerce.CartModule.Data  -Verbose -OutputDir Migrations
+```
+
+> look at https://github.com/VirtoCommerce/vc-platform-core/blob/dev/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Data/Migrations/20190628091513_AddCustomerDynamicPropertyObjectValue.cs
+
+
 
 
 
