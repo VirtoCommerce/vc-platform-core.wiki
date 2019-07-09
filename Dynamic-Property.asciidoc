@@ -7,8 +7,8 @@ This allowed to improved performance and to separate the logic on working with t
 E.g. There is a extension class Cart2.cs and ShoppingCart2Entity.cs
 Then need to add a class, it has to be called ShoppingCart2DynamicPropertyObjectValueEntity.cs, which derived from abstract class DynamicPropertyObjectValueEntity
 ```
-    public class ShoppingCartDynamicPropertyObjectValueEntity : DynamicPropertyObjectValueEntity
-    {
-        public virtual ShoppingCartEntity ShoppingCart { get; set; }
-    }
+public class ShoppingCartDynamicPropertyObjectValueEntity : DynamicPropertyObjectValueEntity
+{
+   public virtual ShoppingCartEntity ShoppingCart { get; set; }
+}
 ```
