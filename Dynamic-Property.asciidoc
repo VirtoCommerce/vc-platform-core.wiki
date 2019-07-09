@@ -6,10 +6,11 @@ This allowed to improved performance and to separate the logic on working with t
 > look at https://github.com/VirtoCommerce/vc-platform-core/blob/dev/Modules/vc-module-customer/VirtoCommerce.CustomerModule.Data/Model/MemberDynamicPropertyObjectValueEntity.cs
 
 # How to make changes for extension models
-
-## Working with ShoppingCart2
 E.g. There is a extension class ShoppingCart2.cs and ShoppingCart2Entity.cs
+
+### Working with ShoppingCart2
 Then need to add a class, it has to be called ShoppingCart2DynamicPropertyObjectValueEntity.cs, which inherit from abstract class DynamicPropertyObjectValueEntity
+
 ```
 public class ShoppingCart2DynamicPropertyObjectValueEntity : DynamicPropertyObjectValueEntity
 {
@@ -18,13 +19,16 @@ public class ShoppingCart2DynamicPropertyObjectValueEntity : DynamicPropertyObje
 ```
 
 And then to add collection DynamicPropertyObjectValues to ShoppingCart2Entity
+
 ```
 public virtual ObservableCollection<ShoppingCart2DynamicPropertyObjectValueEntity> DynamicPropertyObjectValues { get; set; }
             = new NullCollection<ShoppingCart2DynamicPropertyObjectValueEntity>();
 ```
 
 Then make changes in ShoppingCart2Entity:
+
 * add the code to method ToModel
+
 ```
 cart.DynamicProperties = DynamicPropertyObjectValues.GroupBy(g => g.PropertyId).Select(x =>
 {
@@ -35,7 +39,9 @@ cart.DynamicProperties = DynamicPropertyObjectValues.GroupBy(g => g.PropertyId).
 	return property;
 }).ToArray();
 ```
+
 * add the code to method FromModel
+
 ```
 if (cart.DynamicProperties != null)
 {
@@ -43,11 +49,41 @@ if (cart.DynamicProperties != null)
 		.Select(v => AbstractTypeFactory<ShoppingCart2DynamicPropertyObjectValueEntity>.TryCreateInstance().FromModel(v, cart, p))).OfType<Shopping2CartDynamicPropertyObjectValueEntity>());
 }
 ```
+
 * add the code to method Patch
+
 ```
 if (!DynamicPropertyObjectValues.IsNullCollection())
 {
 	DynamicPropertyObjectValues.Patch(target.DynamicPropertyObjectValues, (sourceDynamicPropertyObjectValues, targetDynamicPropertyObjectValues) => sourceDynamicPropertyObjectValues.Patch(targetDynamicPropertyObjectValues));
 }
 ```
+
+### Working with Cart2DbContext
+Need to make mapping with ShoppingCart2DynamicPropertyObjectValueEntity 
+
+```
+modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().ToTable("CartShoppingCart2DynamicPropertyObjectValue").HasKey(x => x.Id);
+modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().Property(x => x.Id).HasMaxLength(128);
+modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().Property(x => x.DecimalValue).HasColumnType("decimal(18,5)");
+modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().HasOne(p => p.ShoppingCart)
+	.WithMany(s => s.DynamicPropertyObjectValues).HasForeignKey(k => k.ObjectId)
+	.OnDelete(DeleteBehavior.Cascade);
+modelBuilder.Entity<ShoppingCart2DynamicPropertyObjectValueEntity>().HasIndex(x => new { x.ObjectType, x.ObjectId })
+	.IsUnique(false)
+	.HasName("IX_ObjectType_ObjectId");
+```
+
+### Working with Cart2Repository
+Need to add IQueryable<ShoppingCart2DynamicPropertyObjectValueEntity>
+```
+protected IQueryable<ShoppingCartDynamicPropertyObjectValueEntity> DynamicPropertyObjectValues => DbContext.Set<ShoppingCartDynamicPropertyObjectValueEntity>();
+```
+Then need to add a logic to GetShoppingCartsByIdsAsync which will collect values from database
+```
+await DynamicPropertyObjectValues.Where(x => ids.Contains(x.ObjectId)).ToArrayAsync()
+```
+and if need to add a logic of working with ResponseGroup.
+
+
 
