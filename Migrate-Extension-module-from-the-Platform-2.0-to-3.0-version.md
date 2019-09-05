@@ -6,12 +6,11 @@ This article describes how to migrate existing extension module from 2.0 to 3.0 
 ### Migrating extension module to ASP.NET Core
 For example, have project with name _Cart2Module.Web.csproj_ for _CartModule_.
 * Create a new branch with  name: migrate-to-v3 then switch to the branch.
-* Create a new solution for extension module.
-* Then add your extension module to the solution.
+* Then create a new solution for extension module if not exists.
 * Then need to migrate the project from ASP.NET to ASP.NET Core.
 > please read this article https://docs.microsoft.com/en-us/aspnet/core/migration/proper-to-2x
 
-Need to make changes in _Cart2Module.Web.csproj_
+Need to make changes in the Core/Data/Web extension projects _Cart2Module.XXX.csproj_
 * Change xml signature to
 ```
 <Project Sdk="Microsoft.NET.Sdk"> </Project>
@@ -53,19 +52,32 @@ modelBuilder.Entity<Cart2Entity>();
 > look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/DesignTimeDbContextFactory.cs
 
 ### Change Cart2Repository
+* The class have to derive from CartRepository and have constructor with the new Core2DbContext dependency
 * Add DbSet _Cart2_ to access data
 ```
 public IQueryable<Cart2Entity> Cart2 => DbContext.Set<Cart2Entity>();
 ```
 * Remove OnModelCreating method
-> look at example: https://github.com/VirtoCommerce/vc-platform-core/blob/master/Modules/vc-module-customer/samples/VirtoCommerce.CustomerSampleModule.Web/Repositories/CustomerSampleRepositoryImpl.cs
+* Add overriding methods, if need to add some logic
+> look at example: https://github.com/VirtoCommerce/vc-platform-core/raw/master/Modules/vc-module-orders/samples/VirtoCommerce.OrdersModule2.Web/Repositories/OrderRepository2.cs
 
 ### Create Migration
-* Remove old migrations which generated for v. 2.0
+* Remove old migrations in the folder Migrations which generated for v. 2.0
 * Create a migration with name _InitialCart2_, you could run a command from _Package Manager Console_
 ```
 Add-Migration InitialCart2 -Context VirtoCommerce.Cart2Module.Web.Repositories.Cart2DbContext -StartupProject VirtoCommerce.Cart2Module.Web  -Verbose -OutputDir Migrations
 ```
+* then need to remove the lines which depends CartDbContext(like Tables, FK, PK, Index)
+* If the entity Cart2 extend with a new property CartType, then need to add code:
+```
+migrationBuilder.AddColumn<string>(name: "CartType", table: "Cart", maxLength: 128, nullable: true);
+```
+and add line:
+```
+migrationBuilder.AddColumn<string>(name: "Discriminator", table: "Cart", nullable: false, maxLength: 128, defaultValue: "Cart2Entity");
+```
+> look at https://docs.microsoft.com/en-us/ef/core/modeling/relational/inheritance
+
 
 ### Create Migration for backward compatibility v.2.0
 * Need to create migration with name UpdateCart2V2 and rename the migration file name to 20000000000000_UpdateCart2V2 
