@@ -77,6 +77,7 @@ and add line:
 migrationBuilder.AddColumn<string>(name: "Discriminator", table: "Cart", nullable: false, maxLength: 128, defaultValue: "Cart2Entity");
 ```
 > look at https://docs.microsoft.com/en-us/ef/core/modeling/relational/inheritance
+> example https://github.com/VirtoCommerce/vc-platform-core/raw/master/Modules/vc-module-orders/samples/VirtoCommerce.OrdersModule2.Web/Migrations/20180724064542_InitialOrders2.cs
 
 
 ### Create Migration for backward compatibility v.2.0
